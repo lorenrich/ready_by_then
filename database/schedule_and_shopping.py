@@ -65,7 +65,7 @@ def build_shopping_list(conn, menu_recipes, guest_count, menus):
             elif ingredient[2] == 'Ingredient':
                 amount = ingredient[3]
                 event_amount = amount * batch_multiplier[0] \
-                    if amount is not None else None
+                    if amount is not None else 1
                 shopping_list.append((ingredient[0], 
                                       event_amount, 
                                       ingredient[4]))

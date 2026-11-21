@@ -272,8 +272,8 @@ with item_container:
                         st.session_state.item_rows[0] else "collapsed")
         
         c2.number_input("Amount", 
-                        min_value=0.0, 
-                        value=0.0, 
+                        min_value=1.0, 
+                        value=1.0, 
                         key=f"item_amount_{rid}",
                         label_visibility="visible" if rid == \
                             st.session_state.item_rows[0] else "collapsed")
