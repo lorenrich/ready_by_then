@@ -106,6 +106,7 @@ st.write(f"**Recipe: {selected_recipe_df['recipe_name']}**")
 # Get current recipe ingredients or initialize a fresh entry section if 
 # recipe_id doesn't match, wasn't selected, or if user returned to 
 # ingredients page after previously leaving it without saving
+st.write({k: v for k, v in st.session_state.items() if k.startswith(("name_", "rows"))})
 rows = st.session_state.get("rows")
 widgets_gone = bool(rows) and f"name_{rows[0]}" not in st.session_state
 
@@ -141,6 +142,8 @@ if st.session_state.get("rows_for_recipe") != recipe_id or widgets_gone:
     st.session_state.rows_for_recipe = recipe_id
 
 # Set up entry fields
+to_delete = None
+
 for rid in st.session_state.rows:
     c1, c2, c3, c4, c5, c6, c7 = st.columns([1.5, 2.5, 1.25, 1, 1.5, 1.25, 0.6], 
                                             vertical_alignment="bottom")
@@ -191,12 +194,15 @@ for rid in st.session_state.rows:
                     st.session_state.rows[0] else "collapsed")
 
     if c7.button("", icon=":material/delete:", key=f"del_{rid}"):
-        st.session_state.rows.remove(rid)
-        st.rerun()
+        to_delete = rid
 
 if st.button("Add ingredient", icon=":material/add:"):
     st.session_state.rows.append(st.session_state.next_row_id)
     st.session_state.next_row_id += 1
+    st.rerun()
+
+if to_delete is not None:
+    st.session_state.rows.remove(to_delete)
     st.rerun()
 
 

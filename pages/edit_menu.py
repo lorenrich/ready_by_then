@@ -259,6 +259,8 @@ with item_container:
     item_rows = st.session_state.get("item_rows")
 
     # Set up entry fields
+    to_delete = None
+
     for rid in st.session_state.item_rows:
         c1, c2, c3, c4, c5, c6 = st.columns([2.5, 1.25, 1, 1.5, 1.25, 0.6], 
                                             vertical_alignment="bottom")
@@ -301,12 +303,15 @@ with item_container:
                         st.session_state.item_rows[0] else "collapsed")
 
         if c6.button("", icon=":material/delete:", key=f"item_del_{rid}"):
-            st.session_state.item_rows.remove(rid)
-            st.rerun()
+            to_delete = rid
 
     if st.button("Add item", icon=":material/add:"):
         st.session_state.item_rows.append(st.session_state.next_item_row_id)
         st.session_state.next_item_row_id += 1
+        st.rerun()
+
+    if to_delete is not None:
+        st.session_state.item_rows.remove(to_delete)
         st.rerun()
 
 st.space("small")
