@@ -113,7 +113,7 @@ else:
     menu_status_idx = 1
 
 # Title
-st.html(create_page_header('kitchen_page_header', '#45A5ED', '#8FC9F4'))
+st.html(create_page_header('kitchen_page_header', '#DCE8EF'))
 
 header_container = st.container(key='kitchen_page_header')
 

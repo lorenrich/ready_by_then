@@ -216,7 +216,7 @@ def setup_page_defaults():
     st.markdown("""
                 <style>
                 .stApp {
-                    background-color: #9d6ef7;
+                    background-color: #F7F5F1;
                 }
                 </style>
                 """,
@@ -226,7 +226,7 @@ def setup_page_defaults():
     st.markdown("""
                 <style>
                 h1, h2, h3, h4, h5, h6 {
-                    color: #ffffff;
+                    color: #FFFFFF;
                 }
                 </style>
                 """,
@@ -241,7 +241,7 @@ def setup_page_defaults():
                 box-shadow: 0 2px 8px rgba(40, 20, 90, 0.12);
             }
             [class*="st-key-list_card_"] [data-testid="stMarkdownContainer"] p 
-            { color: #2D1B69; margin: 0 !important; line-height: 1.5; }
+            { color: #263D50; margin: 0 !important; line-height: 1.5; }
             
             [class*="st-key-list_card_"] [data-testid="stMarkdownContainer"],
             [class*="st-key-list_card_"] [data-testid="stMarkdownContainer"] p {
@@ -251,13 +251,13 @@ def setup_page_defaults():
 
             [class*="st-key-listrow_"] 
             { border-radius: 10px; padding: 4px 8px; }
-            [class*="st-key-listrow_"]:hover { background: #F0E9FF; }
-            [class*="st-key-list_card_"] { color: #2D1B69; }
+            [class*="st-key-listrow_"]:hover { background: #EDF3F7; }
+            [class*="st-key-list_card_"] { color: #263D50; }
             [class*="st-key-rowlink_"] button { padding: 0; min-height: 0; }
             [class*="st-key-rowlink_"] button p 
             { font-size: 1rem; line-height: 1.5; }
             [class*="st-key-list_card_"] h3 {
-            color: #2D1B69;
+            color: #263D50;
             font-size: 2rem;
             padding: 0.25rem 0 0.5rem 0;
             margin: 0;
@@ -272,18 +272,47 @@ def setup_page_defaults():
         """)
     st.html("""
             <style>
-            [class*="st-key-list_card_"], [class*="st-key-info_card_"] {
+            [class*="st-key-list_card_"], 
+            [class*="st-key-info_card_"]
+            {
             background: #FFFFFF; border-radius: 16px; padding: 16px 20px;
-            box-shadow: 0 2px 8px rgba(40, 20, 90, 0.12); color: #2D1B69;
+            box-shadow: 0 2px 8px rgba(40, 20, 90, 0.12); color: #263D50;
             }
             [class*="st-key-info_card_"] h3 {
-            color: #2D1B69;
+            color: #263D50;
             font-size: 2rem;
             padding: 0.25rem 0 0.5rem 0;
             margin: 0;
             }
             </style>
     """)
+    st.markdown("""
+                <style> 
+                div[data-testid="stDialog"] p {
+                color: #263D50; 
+                } <style/>
+                """, 
+                unsafe_allow_html=True)
+    st.html("""
+            <style>
+            [data-testid="stForm"] {
+            background-color: #FFFFFF !important;
+            } 
+            </style>
+            """)
+    st.html("""
+            <style>
+            [data-testid="stBaseButton-primary"] {
+                background-color: #FFAD94 !important;
+                border-color: #FFAD94 !important;
+                color: #263D50 !important;
+            }
+            [data-testid="stBaseButton-primary"]:hover {
+                background-color: #FE936A !important;
+                border-color: #FE936A !important;
+            }
+            </style>
+            """)
 
 
 def create_button(name, **overrides):
@@ -295,18 +324,16 @@ def create_button(name, **overrides):
 
 def create_big_button(key, 
                       label, 
-                      dark_color, 
-                      light_color, 
+                      color,
                       height=250, 
                       icon=None):
     st.html(f"""
             <style>
             .st-key-{key} button {{
                 height: {height}px;
-                background: linear-gradient(to top, 
-                {dark_color} 0%, {light_color} 100%) !important;
-                border: none !important;
-                border-radius: 10px;
+                background-color: {color} !important;
+                border-color: #B6CCD9 !important;
+                border-radius: 30px;
                 box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.15);
                 transition: transform 0.15s, box-shadow 0.15s;
             }}
@@ -320,9 +347,20 @@ def create_big_button(key,
                 color: white !important;
             }}
             .st-key-{key} button p {{
-                color: #2E1A5E;
+                color: #263D50;
                 font-size: 48px;
                 margin: 0;
+            }}
+            .st-key-{key} button [data-testid="stIconMaterial"] {{
+            font-size: 80px;
+            color: #527A9B;
+            }}
+            .st-key-{key} button [data-has-shortcut] {{
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center;
+            justify-content: center;
+            gap: 2.0rem;
             }}
             .st-key-{key} button [data-testid="stMarkdownContainer"] {{
             display: flex;
@@ -331,28 +369,27 @@ def create_big_button(key,
             gap: 0.25rem;
             }}
             .st-key-{key} button [data-testid="stMarkdownContainer"] 
-            p:first-child {{font-size: 64px;
+            p:first-child {{font-size: 48px;
             }}
             </style>
         """)
     return st.button(label, icon=icon, key=key, width="stretch")
 
 
-def create_page_header(name, dark_color, light_color):
+def create_page_header(name, color):
     '''
     Header bars with color gradient
     '''
     return f"""
             <style>
             .st-key-{name} {{
-                background: linear-gradient(to top, {dark_color} 0%, 
-                {light_color} 100%);
+                background-color: {color};
                 padding: 20px;
                 border-radius: 10px;
                 box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.15);
             }}
             .st-key-{name} p {{
-                color: #2E1A5E;
+                color: #263D50;
                 font-size: 36px;
                 text-align: left;
                 margin: 0;
@@ -363,17 +400,29 @@ def create_page_header(name, dark_color, light_color):
 
 def create_title_header(text, align='left'):
     st.markdown(f"""<h1 style="text-align: {align}; font-size: 100px; 
-                font-color: #2E1A5E;">{text}</h1>""", unsafe_allow_html=True)
+                font-color: #263D50;">{text}</h1>""", unsafe_allow_html=True)
     
 
 def create_subheader(text, align='center'):
     st.markdown(f"""<h3 style="text-align: {align}; font-size: 20px; 
-                font-color: #2E1A5E;">{text}</h3>""", unsafe_allow_html=True)
+                font-color: #647786;">{text}</h3>""", unsafe_allow_html=True)
 
 
 def create_tagline(text, align='left'):
     st.markdown(f"""<h4 style="text-align: {align}; font-size: 35px; 
-                font-color: #2E1A5E;">{text}</h4>""", unsafe_allow_html=True)
+                font-color: #8FAFC4 !important;">{text}</h4>""", 
+                unsafe_allow_html=True)
+
+
+def create_tagline_colored_box(height=8, width="100%", color="#FFAD94"):
+    return f"""
+    <div style="
+        height: {height}px;
+        width: {width};
+        background-color: {color};
+        border-radius: 999px;
+    "></div>
+    """
 
 
 def create_no_records_container(name):
@@ -406,7 +455,7 @@ def fill_no_records_container(container,
 
 
 def badge(text):
-    bg, fg = BADGES.get(text, ("#EDE7FF", "#5B3FA6"))
+    bg, fg = BADGES.get(text, ("#EDE7FF", "#263D50"))
     if not text:
         return ""
     return (f'<span style="background:{bg};color:{fg};padding:2px 10px;'

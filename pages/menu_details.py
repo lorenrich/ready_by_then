@@ -29,6 +29,12 @@ from styles.page_config import (PAGES,
                                 badge,
                                 render_list)
 
+# Connect to database
+conn = get_connection()
+
+# Set up page
+setup_page_defaults()
+
 @st.dialog("Delete menu?")
 def confirm_delete(menu_id):
     st.write("This permanently deletes the menu. This action cannot be undone.")
@@ -49,13 +55,6 @@ def confirm_delete(menu_id):
     with col2:
         if create_button(name="cancel"):
             st.rerun()
-
-
-# Connect to database
-conn = get_connection()
-
-# Set up page
-setup_page_defaults()
 
 # Identify selected recipe and filter dataframe
 menu_id = st.session_state.get("selected_menu_id")
@@ -85,7 +84,7 @@ if selected_menu_df is None:
     st.stop()
 
 # Page header
-st.html(create_page_header('kitchen_page_header', '#45A5ED', '#8FC9F4'))
+st.html(create_page_header('kitchen_page_header', '#DCE8EF'))
 
 header_container = st.container(key='kitchen_page_header')
 

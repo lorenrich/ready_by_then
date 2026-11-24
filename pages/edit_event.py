@@ -39,7 +39,7 @@ event_time = pd.to_datetime(selected_event_df['event_time'])
 event_serving_time = pd.to_datetime(selected_event_df['event_serving_time'])
 
 # Title
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 
@@ -56,7 +56,7 @@ else:
     event_status_default_idx = 1
 
 # Form
-with st.form("edit_event"):
+with st.form('edit_event'):
     event_id = st.text_input("Event ID", 
                              value=selected_event_df["event_id"], 
                              disabled=True)

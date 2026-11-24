@@ -66,7 +66,7 @@ schedule_columns = [("When", "When", 2, "string"),
 
 # Render to page
 # Page header
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 

@@ -28,7 +28,7 @@ df = get_menus_for_display(conn=conn)
 setup_page_defaults()
 
 # Page header
-st.html(create_page_header('kitchen_page_header', '#45A5ED', '#8FC9F4'))
+st.html(create_page_header('kitchen_page_header', '#DCE8EF'))
 
 header_container = st.container(key='kitchen_page_header')
 

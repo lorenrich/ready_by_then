@@ -3,11 +3,11 @@ toolbarMode = "auto"
 
 [theme]
 base = "light"
-backgroundColor = "#9D6EF7"
+backgroundColor = "#F7F5F1"
 headingFont = "PT Sans:https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
 headingFontSizes = "4rem"
-primaryColor = "#E64BA8"
-textColor = "#2E1A5E"
+primaryColor = "#FFAD94"
+textColor = "#263D50"
 
 [theme.sidebar]
-backgroundColor = "#854DF5"
+backgroundColor = "#C4D9E6"

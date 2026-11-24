@@ -11,7 +11,10 @@ import streamlit as st
 from datetime import datetime
 from database.database import DEFAULT_STATUSES, get_connection
 from database.events import create_event
-from styles.page_config import PAGES, setup_page_defaults, create_page_header
+from styles.page_config import (PAGES, 
+                                setup_page_defaults, 
+                                create_page_header,
+                                create_subheader)
 
 # Connect to database
 conn = get_connection()
@@ -20,7 +23,7 @@ conn = get_connection()
 setup_page_defaults()
 
 # Title
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 
@@ -29,8 +32,8 @@ with header_container:
      st.write(':material/today: Events')
 
 # Form
-with st.form("create_event"):
-    st.write("Let's get started!")
+with st.form("create_event",):
+    create_subheader("Let's get started!", align='left')
     event_name = st.text_input("What should we call the event?")
     event_date = st.date_input("When is your event?", 
                                format="MM/DD/YYYY")

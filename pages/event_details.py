@@ -25,6 +25,12 @@ from styles.page_config import (PAGES,
                                 create_no_records_container,
                                 fill_no_records_container)
 
+# Connect to database
+conn = get_connection()
+
+# Set up page
+setup_page_defaults()
+
 @st.dialog("Delete event?")
 def confirm_delete(event_id):
     st.write(
@@ -40,12 +46,6 @@ def confirm_delete(event_id):
     with col2:
         if create_button(name="cancel"):
             st.rerun()
-
-# Connect to database
-conn = get_connection()
-
-# Set up page
-setup_page_defaults()
 
 # Identify selected event and filter dataframe
 event_id = st.session_state.get("selected_event_id")
@@ -81,7 +81,7 @@ event_serving_time = pd.to_datetime(selected_event_df['event_serving_time'])
 event_serving_time = event_serving_time.strftime("%I:%M %p")
 
 # Page header
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 
@@ -140,6 +140,13 @@ with details_container:
             st.text(event_time)
             st.text(event_serving_time)
             st.write(f"{selected_event_df['num_adults']} adults{kids_amt}")
+
+# Write menu notes
+if selected_event_df['event_notes']:
+    notes_container = st.container(key='info_card_notes')
+    with notes_container:
+        create_subheader("Menu notes", align='left')
+        st.write(selected_event_df['event_notes'])
 
 
 # Write menu
@@ -205,12 +212,4 @@ else:
         render_list(rows=rows, columns=columns, id_field="row_key",
                     on_open=open_entry, prefix=f"menu_{menu_id}",
                     title=menu_name, empty_message="Nothing on this menu yet.")
-
-
-# Write menu notes
-if selected_event_df['event_notes']:
-    notes_container = st.container(key='info_card_notes')
-    with notes_container:
-        create_subheader("Menu notes", align='left')
-        st.write(selected_event_df['event_notes'])
 

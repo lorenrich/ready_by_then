@@ -49,7 +49,7 @@ final_shopping_list, checked = build_shopping_list(conn, menu_recipes,
 
 # Render data to the page
 # Page header
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 

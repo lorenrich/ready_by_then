@@ -68,7 +68,7 @@ conn = get_connection()
 setup_page_defaults()
 
 # Page header
-st.html(create_page_header('help_page_header', '#7EC234', '#BCE292'))
+st.html(create_page_header('help_page_header', '#DCE8EF'))
 
 header_container = st.container(key='help_page_header')
 

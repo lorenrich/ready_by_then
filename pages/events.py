@@ -31,7 +31,7 @@ setup_page_defaults()
 df = get_events_for_display(conn=conn)
 
 # Page header
-st.html(create_page_header('events_page_header', '#FE936A', '#FFAD94'))
+st.html(create_page_header('events_page_header', '#DCE8EF'))
 
 header_container = st.container(key='events_page_header')
 
