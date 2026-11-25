@@ -219,3 +219,8 @@ def update_and_default_selectbox(conn,
             seen.add(o.strip().lower())
 
     return sorted(entries, key=str.lower)
+
+
+def to_minutes(value):
+    return 0 if pd.isna(value) else int(value)
+

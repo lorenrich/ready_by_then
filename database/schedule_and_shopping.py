@@ -2,7 +2,11 @@
 Prep work to build schedule and shopping list
 '''
 import math
+import pandas as pd
+from datetime import date
 from collections import defaultdict, Counter
+from datetime import datetime, timedelta
+from database.database import to_minutes
 from database.events import get_selected_event
 from database.menus import get_event_menus, get_menu_batches
 from database.recipes import (PREP_LABELS, 
@@ -193,6 +197,16 @@ def build_schedule(conn, menu_recipes, menus):
     # Deduplicate list of recipes, preserving the original checked list
     checked_dict = dict.fromkeys(checked)
 
+    # Get and keep the earliest prep_timing of a recipe
+    component_floor = {}
+    for parent_id in checked_dict:
+        for row in get_selected_recipe_ingredients(conn=conn,
+                                                    recipe_id=parent_id):
+            if row[2] == 'Recipe' and row[5] is not None:
+                comp_id = row[6]
+                component_floor[comp_id] = max(component_floor.get(comp_id, 0), 
+                                               row[5])
+
     # Set up dictionary of lists for groups
     groups = defaultdict(lambda: defaultdict(list))
 
@@ -208,14 +222,22 @@ def build_schedule(conn, menu_recipes, menus):
             if i[2] != 'Ingredient':
                 continue
             timing = i[5] if i[5] is not None else 1
+            timing = max(timing, component_floor.get(recipe_id, 0))
             groups[recipe_id][timing].append(i)
-                      
+
+  
+    # Calculate time of prep time start
+    day_of = {}    
+
     # Build labels
     schedule = defaultdict(list)
 
     for recipe_id, buckets in groups.items():
         name = get_selected_recipe(conn=conn, 
                                    recipe_id=recipe_id)["recipe_name"]
+
+        if 1 in buckets:
+            day_of[recipe_id] = (len(buckets) == 1)
 
         if len(buckets) == 1:
             timing = next(iter(buckets))
@@ -240,6 +262,8 @@ def build_schedule(conn, menu_recipes, menus):
                                          "label": label})
 
     # Add in menu_items
+    day_of_items = 0
+
     for menu in menus:
         menu_items = get_selected_menu_items_for_edit(conn=conn, menu_id=menu)
 
@@ -250,6 +274,9 @@ def build_schedule(conn, menu_recipes, menus):
                 "label": item[0]
                 })
 
+            if timing == 1:
+                day_of_items += 1
+
     rows = []
     for t in sorted(schedule, reverse=True):
         for entry in sorted(schedule[t], key=lambda e: e["label"].lower()):
@@ -259,5 +286,146 @@ def build_schedule(conn, menu_recipes, menus):
                 "row_key": entry["row_key"]
                 })
 
-    return rows, checked
+    return rows, checked, day_of, day_of_items
+
+
+def estimate_day_of_start(conn, event_id, day_of, day_of_items):
+    # Skip the work if there is nothing to process
+    if not day_of and day_of_items == 0:
+        return None
+
+    selected_event = get_selected_event(conn=conn, 
+                                    event_id=event_id)
+    
+    assumptions = []
+    prep_total, preheat_max, cook_max = 0, 0, 0
+    split_recipes = []
+
+
+    for recipe_id, whole in day_of.items():
+        recipe = get_selected_recipe(conn=conn, recipe_id=recipe_id)
+        preheat_max = max(preheat_max, recipe["recipe_preheat_time"] or 0)
+        cook_max = max(cook_max, recipe["recipe_cook_time"] or 0)
+
+        if whole:
+            prep = recipe['recipe_prep_time'] or 0
+            if prep == 0:
+                prep = 10  # Assumes ten minutes per recipe when data is missing
+                assumptions.append(f"No prep time for {recipe['recipe_name']},"\
+                                   " so 10 minutes was assumed.")
+            prep_total += prep
+        else:
+            split_recipes.append(recipe['recipe_name'])
+
+    prep_total += 5 * day_of_items  # Assumes 5 minutes per food/drink item
+
+    # Strip the date from text object
+    event_day = datetime.strptime(selected_event["event_date"][:10], 
+                                  "%Y-%m-%d").date()
+
+    # If no serve time, default it to event start or None
+    serve_text = selected_event['event_serving_time']
+    if not serve_text:
+        serve_text = selected_event['event_time']
+        assumptions.append(\
+            "Serving time not set, so the event start time was used.")
+    if not serve_text:
+        return None
+
+    # Get the serve datetime object
+    serve_dt = datetime.combine(event_day, 
+                                datetime.strptime(serve_text[:5], 
+                                                  "%H:%M").time())
+
+    # Calculate the actual start datetime
+    start_dt = serve_dt - timedelta(minutes=\
+                                    to_minutes(prep_total) + \
+                                    to_minutes(preheat_max) + \
+                                    to_minutes(cook_max))
+
+    # Round to 5-min mark
+    start_dt -= timedelta(minutes=start_dt.minute % 5)
+
+    return {
+        "start": start_dt,
+        "too_early": start_dt.date() < serve_dt.date(),
+        "prep": prep_total,
+        "preheat": preheat_max,
+        "cook": cook_max,
+        "split_recipes": split_recipes,
+        "assumptions": assumptions
+    }
+
+
+
+
+
+
+def export_schedule(event_name, 
+                    event_start_time, 
+                    event_serve_time,
+                    day_before_total_time,
+                    day_of_total_time,
+                    at_serving_total_time):
+    today = date.today()
+
+    def summarize_time_estimate(time_in_minutes):
+        if time_in_minutes == 60:
+            result = '1 hour'
+        elif time_in_minutes > 60:
+            hours = time_in_minutes // 60
+            minutes = time_in_minutes % 60
+            result = f"{hours} hours, {minutes} minutes"
+        else:
+            result = f"{time_in_minutes} minutes"
+        return result
+
+
+    writer = pd.Excelwriter(f'{event_name} {today}.xlsx', engine='xlsxwriter')
+    df.to_excel(writer, sheet_name='Sheet1', startrow=9, index=False)
+
+    # Format the workbook
+    workbook = writer.book
+    sheet = workbook.sheets['Sheet1']
+
+    # Set color scheme
+    primary = '#527A9B'
+    secondary = '#8FAFC4'
+    tertiary = '#DCE8EF'
+    accent = '#FFAD94'
+
+    # Set up formatting rules
+    header_row1_format = workbook.add_format({'font_size': 16,
+                                             'bg_color': tertiary})
+    header_row2_format = workbook.add_format({'font_size': 24,
+                                              'bg_color': tertiary})
+    header_divider_format = workbook.add_format({'bg_color': accent})
+    divider1_format = workbook.add_format({'bg_color': primary})
+    divider2_format = workbook.add_format({'bg_color': secondary})
+    divider3_format = workbook.add_format({'bg_color': tertiary})
+
+    wrap_format = workbook.add_format({'text_wrap': True})
+
+    small_text_format = workbook.add_format({'font_size': 9})
+
+    # Format the header
+    sheet.merge_range('A1:A2', 'Ready by Then', header_row1_format)
+
+    sheet.merge_range('B1:B2', f"{event_name} Prep Schedule", 
+                      header_row2_format)
+
+    sheet.merge_range('C1:C2', header_divider_format)
+
+    sheet.write('A4', f'Event Start: {event_start_time}')
+    sheet.write('B4', f'Food Served: {event_serve_time}')
+
+    # Write Day Before content
+    sheet.write('A6' 'Day Before')
+    sheet.write('A7', f'Estimated total time: '\
+                f'{summarize_time_estimate(day_before_total_time)}')
+    sheet.merge_range('A8:B8', divider1_format)
+    sheet.set_row(7, 6)
+
+    # Write Day Of content
+    sheet.write('')  # TODO Need to determine new start row
 

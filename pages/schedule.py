@@ -16,7 +16,8 @@ from database.database import get_connection
 from database.events import get_selected_event
 from database.recipes import get_selected_recipe
 from database.schedule_and_shopping import (build_schedule_and_shopping_prep, 
-                                            build_schedule)
+                                            build_schedule,
+                                            estimate_day_of_start)
 from styles.page_config import (PAGES,
                                 setup_page_defaults,
                                 create_page_header,
@@ -46,8 +47,13 @@ selected_event = get_selected_event(conn=conn,
                                     event_id=event_id)
 guest_count, menu_recipes, menus = build_schedule_and_shopping_prep(conn, 
                                                                     event_id)
-schedule, checked = build_schedule(conn=conn, menu_recipes=menu_recipes, 
-                                   menus=menus)
+schedule, checked, day_of, day_of_items = \
+    build_schedule(conn=conn, menu_recipes=menu_recipes, menus=menus)
+
+estimate = estimate_day_of_start(conn=conn, 
+                                 event_id=event_id, 
+                                 day_of=day_of, 
+                                 day_of_items=day_of_items)
 
 # Structure schedule for page render
 schedule_rows, last = [], None
@@ -109,12 +115,13 @@ if not menus:
     fill_no_records_container(container=blank_container,
                               icon_name='menus',
                               header_val='Add a menu',
-                              caption_val="Looks like you don't have any menu for your event.  Click below to get started",
+                              caption_val="Looks like you don't have any menu "\
+                                "for your event.  Click below to get started",
                               button_name='add_menu_to_event',
                               page_redirect='event_menus')
 
 else:
-    # If event has recipes missing times, alert the user and guide them to fix it
+    # If event has recipes missing times, alert user and guide them to fix it
     missing_info = []
 
     for recipe_id in checked:
@@ -157,10 +164,20 @@ else:
 
 
     # Render schedule to page
+    with st.container(key="info_card_start_time"):
+        if not estimate:
+            st.write("Error processing your prep start time")
+        elif estimate["too_early"]:
+            st.write("Processing time cannot start on same day of event")
+        else:
+            st.write(f"{estimate["start"].strftime("%I:%M %p").lstrip("0")}")
+
     render_list(rows=schedule_rows, 
                 columns=schedule_columns, 
                 id_field="row_key",
                 prefix="schedule", 
                 title="Prep Schedule")
+
+
 
  

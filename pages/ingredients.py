@@ -106,7 +106,6 @@ st.write(f"**Recipe: {selected_recipe_df['recipe_name']}**")
 # Get current recipe ingredients or initialize a fresh entry section if 
 # recipe_id doesn't match, wasn't selected, or if user returned to 
 # ingredients page after previously leaving it without saving
-st.write({k: v for k, v in st.session_state.items() if k.startswith(("name_", "rows"))})
 rows = st.session_state.get("rows")
 widgets_gone = bool(rows) and f"name_{rows[0]}" not in st.session_state
 
