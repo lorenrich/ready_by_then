@@ -72,17 +72,26 @@ recipe_sections = \
                                  col_name='section_name', 
                                  default_options=DEFAULT_RECIPE_SECTIONS)
 
+amount_units = \
+    update_and_default_selectbox(conn=conn,
+                                 table_name='recipe_ingredients',
+                                 col_name='unit',
+                                 default_options=DEFAULT_UNITS)
+
 ingredient_names = \
     update_and_default_selectbox(conn=conn, 
                                  table_name='recipe_ingredients',
                                  col_name='ingredient_name', 
                                  default_options=DEFAULT_INGREDIENT_NAMES)
 
-amount_units = \
+recipe_names = \
     update_and_default_selectbox(conn=conn,
-                                 table_name='recipe_ingredients',
-                                 col_name='unit',
-                                 default_options=DEFAULT_UNITS)
+                                 table_name='recipes',
+                                 col_name='recipe_name')
+
+ingredients_and_recipes = ingredient_names + recipe_names
+
+
 
 # Title
 st.html(create_page_header('kitchen_page_header', '#DCE8EF'))
@@ -156,7 +165,7 @@ for rid in st.session_state.rows:
                     st.session_state.rows[0] else "collapsed")
     
     c2.selectbox("Ingredient", 
-                options=ingredient_names, 
+                options=ingredients_and_recipes, 
                 index=None, 
                 accept_new_options=True, 
                 key=f"name_{rid}",

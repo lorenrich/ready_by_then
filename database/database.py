@@ -150,6 +150,14 @@ def initialize_schema(conn):
         );
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS item_locations (
+        item_name TEXT PRIMARY KEY COLLATE NOCASE,
+        kitchen_location TEXT,
+        store_location TEXT,
+        );
+    """)
+
     conn.commit()
 
 

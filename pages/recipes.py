@@ -40,14 +40,17 @@ with header_container:
 # The default section/page for the kitchen is recipes
 button_container = st.container(horizontal=True)
 with button_container:
-    if create_button(name='recipes'):
+     if create_button(name='recipes'):
          st.switch_page(PAGES['recipes'])
-
-    if create_button(name='food_and_drink_secondary'):
+         
+     if create_button(name='food_and_drink_secondary'):
          st.switch_page(PAGES['food_and_drink'])
 
-    if create_button(name='menus_secondary'):
+     if create_button(name='menus_secondary'):
          st.switch_page(PAGES['menus'])
+
+     if create_button(name='manage_kitchen_secondary'):
+         st.switch_page(PAGES['manage_kitchen'])
 
 
 # No recipes

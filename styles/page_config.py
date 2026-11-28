@@ -88,7 +88,12 @@ PAGES = {
                              url_path='shopping_list'),
     "schedule": st.Page("pages/schedule.py", 
                         title='Schedule', 
-                        url_path='schedule')
+                        url_path='schedule'),
+
+    # Kitchen
+    "manage_kitchen": st.Page("pages/manage_kitchen.py",
+                              title='Manage Kitchen',
+                              url_path='manage_kitchen')
 }
 
 
@@ -105,7 +110,8 @@ KITCHEN_PAGES = (PAGES['recipes'],
                  PAGES['create_menu'],
                  PAGES['edit_menu'], 
                  PAGES['menu_details'], 
-                 PAGES['copy_menu'])
+                 PAGES['copy_menu'],
+                 PAGES['manage_kitchen'])
 
 BUTTONS = {
     # Basic buttons
@@ -194,6 +200,13 @@ BUTTONS = {
     "remove_menu": dict(label="Remove menu", 
                         type="primary", 
                         icon=":material/remove:"),
+    # Kitchen buttons
+    'manage_kitchen': dict(label='Manage Kitchen',
+                           type='primary',
+                           icon=':material/avocado_bean:'),
+    'manage_kitchen_secondary': dict(label='Manage Kitchen',
+                                     type='secondary',
+                                     icon=':material/avocado_bean:')
 
 }
 

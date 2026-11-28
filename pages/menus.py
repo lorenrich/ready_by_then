@@ -49,6 +49,9 @@ with button_container:
     if create_button(name='menus'):
          st.switch_page(PAGES['menus'])
 
+    if create_button(name='manage_kitchen_secondary'):
+        st.switch_page(PAGES['manage_kitchen'])
+
 # No menus page
 if df.empty:
 

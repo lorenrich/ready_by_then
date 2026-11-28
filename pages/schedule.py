@@ -17,7 +17,8 @@ from database.events import get_selected_event
 from database.recipes import get_selected_recipe
 from database.schedule_and_shopping import (build_schedule_and_shopping_prep, 
                                             build_schedule,
-                                            estimate_day_of_start)
+                                            estimate_day_of_start,
+                                            export_schedule)
 from styles.page_config import (PAGES,
                                 setup_page_defaults,
                                 create_page_header,
@@ -27,12 +28,6 @@ from styles.page_config import (PAGES,
                                 render_list,
                                 badge)
 
-
-def export_schedule(schedule_rows):
-    df = pd.DataFrame(schedule_rows)[["When", "Task"]]
-    return df.to_csv(index=False).encode("utf-8")
-
-
 # Create the connection to the database
 conn = get_connection()
 
@@ -40,7 +35,6 @@ conn = get_connection()
 setup_page_defaults()
 
 event_id = st.session_state.get('selected_event_id')
-today = date.today()
 
 # Call functions to build shopping list and schedule
 selected_event = get_selected_event(conn=conn, 

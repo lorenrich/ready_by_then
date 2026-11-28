@@ -35,6 +35,7 @@ pg = st.navigation([
     PAGES['edit_food_and_drink'],
     PAGES['shopping_list'],
     PAGES['schedule'],
+    PAGES['manage_kitchen'],
     PAGES['help']
 ], position="hidden")
 
@@ -47,6 +48,7 @@ with st.sidebar:
         st.page_link(PAGES['recipes'], label='Recipes')
         st.page_link(PAGES['food_and_drink'], label='Food & Drink')
         st.page_link(PAGES['menus'], label='Menus')
+        st.page_link(PAGES['manage_kitchen'], label='Manage Kitchen')
     else:
         st.page_link(PAGES['recipes'], label='Kitchen')
 
