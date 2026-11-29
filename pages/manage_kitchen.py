@@ -10,21 +10,23 @@ sys.path.insert(0,
 import streamlit as st
 import pandas as pd
 from database.database import get_connection
-from database.food_and_drink import get_items_for_display
-from database.manage_kitchen import get_inventory
+from database.manage_kitchen import (get_inventory, 
+                                     export_inventory,
+                                     import_inventory)
 from styles.page_config import (PAGES, 
                                 setup_page_defaults, 
                                 create_button, 
                                 create_page_header,
                                 create_no_records_container,
                                 fill_no_records_container,
+                                create_subheader,
                                 render_list)
 
 # Connect to database
 conn = get_connection()
 
 # Read in dataframe
-df = get_items_for_display(conn=conn)
+df = get_inventory(conn=conn)
 
 # Set up page
 setup_page_defaults()
@@ -41,16 +43,16 @@ with header_container:
 # The default section/page for the kitchen is recipes
 button_container = st.container(horizontal=True)
 with button_container:
-    if create_button(name='recipes_secondary'):
+     if create_button(name='recipes_secondary'):
          st.switch_page(PAGES['recipes'])
-
-    if create_button(name='food_and_drink_secondary'):
+     
+     if create_button(name='food_and_drink_secondary'):
          st.switch_page(PAGES['food_and_drink'])
-
-    if create_button(name='menus_secondary'):
+         
+     if create_button(name='menus_secondary'):
          st.switch_page(PAGES['menus'])
-
-    if create_button(name='manage_kitchen'):
+         
+     if create_button(name='manage_kitchen'):
         st.switch_page(PAGES['manage_kitchen'])
 
 # No inventory
@@ -68,22 +70,49 @@ if df.empty:
                                 "recipe to manage where it lives in your "\
                                     "kitchen",
                             button_name='add_food_and_drink',
-                            page_redirect='create_food_and_drink') 
+                            page_redirect='create_food_and_drink')
 
-# List inventory    
+# If data exists, add export and import section
 else:
-    df = get_inventory(conn=conn)
-    st.write(df)
+    
+    with st.container(key='info_card_import_export'):
+     with st.expander(label="Instructions"):
+          st.write("Data can be exported and modified in Excel.  The same "\
+                   "exported data file can be re-uploaded to update "\
+                    "the table.")
 
-    def export_inventory(df):
-        df = pd.DataFrame(data=df)
-        return df.to_csv().encode("utf-8")
+
+     uploaded_file = st.file_uploader(
+          label="",
+          accept_multiple_files=False,
+          type='csv',
+          width=400)
+     
+     if uploaded_file is not None:
+          # Show data preview
+          with st.container(key='info_card_upload'):
+               create_subheader(text='Preview', align='left')
+               result = import_inventory(file=uploaded_file)
+               st.write(result)
+
+               # Save changes
+               if create_button(name='save_changes'):
+                    st.write("Coming soon")
+                    #save_inventory_changes(df=df)
+              
+    with st.container(key="info_card_inventory"):
+         create_subheader(text='Kitchen Inventory', align='left')
+         st.write(df)
+
+         st.download_button(
+             label='Export',
+             data=export_inventory(df),
+             file_name='kitchen_inventory.csv',
+             mime='text/csv',
+             icon=":material/download:"
+             )
 
 
-    st.download_button(
-         label='Export inventory',
-         data=export_inventory(df),
-         file_name='kitchen_inventory.csv',
-         mime='text/csv',
-         icon=":material/download:")
+
+    
     

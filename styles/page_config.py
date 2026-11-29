@@ -140,6 +140,9 @@ BUTTONS = {
     'to_kitchen': dict(label='Take me to the Kitchen',
                        type="primary",
                        icon=':material/arrow_back:'),
+    'save_changes': dict(label='Save Changes',
+                         type='primary',
+                         icon=':material/save:'),
 
     # Event buttons
     'events': dict(label="Events", 

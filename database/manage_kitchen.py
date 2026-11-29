@@ -25,4 +25,25 @@ def get_inventory(conn):
     return df
 
 
+def export_inventory(df):
+    df = pd.DataFrame(data=df)
+    return df.to_csv().encode("utf-8")
+
+
+def import_inventory(file):
+    df = pd.read_csv(file)
+    df = df.fillna('')
+    #result = list(df.itertuples(index=False, name=None))
+    return df
+
+
+def save_inventory_changes(df):
+    conn.execute("""
+    INSERT INTO item_locations (item_name, kitchen_location, store_location)
+    VALUES (?, ?, ?)
+    ON CONFLICT(item_name) DO UPDATE SET
+        kitchen_location = excluded.kitchen_location,
+        store_location = excluded.store_location;
+    """)
+    conn.commit()
 
