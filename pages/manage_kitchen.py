@@ -12,7 +12,8 @@ import pandas as pd
 from database.database import get_connection
 from database.manage_kitchen import (get_inventory, 
                                      export_inventory,
-                                     import_inventory)
+                                     import_inventory,
+                                     save_inventory_changes)
 from styles.page_config import (PAGES, 
                                 setup_page_defaults, 
                                 create_button, 
@@ -79,11 +80,11 @@ else:
      with st.expander(label="Instructions"):
           st.write("Data can be exported and modified in Excel.  The same "\
                    "exported data file can be re-uploaded to update "\
-                    "the table.")
+                    "the table.  You cannot update the table with blank rows.")
 
 
      uploaded_file = st.file_uploader(
-          label="",
+          label="Upload data changes",
           accept_multiple_files=False,
           type='csv',
           width=400)
@@ -92,13 +93,15 @@ else:
           # Show data preview
           with st.container(key='info_card_upload'):
                create_subheader(text='Preview', align='left')
-               result = import_inventory(file=uploaded_file)
+               result = import_inventory(conn=conn, file=uploaded_file)
                st.write(result)
 
                # Save changes
                if create_button(name='save_changes'):
-                    st.write("Coming soon")
-                    #save_inventory_changes(df=df)
+                    save_inventory_changes(conn=conn, df=result)
+                    st.toast("Changes saved successfully!")
+                    st.write("Changes saved successfully!")
+                    st.rerun()
               
     with st.container(key="info_card_inventory"):
          create_subheader(text='Kitchen Inventory', align='left')

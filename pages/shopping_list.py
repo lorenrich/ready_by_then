@@ -127,8 +127,9 @@ else:
                     on_open=open_entry, 
                     prefix='incomplete_recipe',
                     title="Wait, you have incomplete recipes",
-                    subtext="Click below to review. Some recipes listed may be "\
-                        "nested in other recipes (e.g. a dressing within a salad).")
+                    subtext="Click below to review. Recipes listed may be "\
+                        "nested in other recipes (e.g. a dressing recipe "\
+                            "nested in a salad recipe).")
 
 
     # Render shopping list
