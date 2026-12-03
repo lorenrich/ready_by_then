@@ -13,6 +13,7 @@ import pandas as pd
 from datetime import date
 from database.database import get_connection
 from database.events import get_selected_event
+from database.manage_kitchen import get_inventory
 from database.recipes import get_selected_recipe
 from database.schedule_and_shopping import (build_schedule_and_shopping_prep, 
                                             build_shopping_list)
@@ -26,7 +27,11 @@ from styles.page_config import (PAGES,
                                 badge)
 
 def export_shopping_list():
-    df = pd.DataFrame(data=final_shopping_list, columns=['Item', 'Amount'])
+    df = pd.DataFrame(data=final_shopping_list, columns=['Item', 
+                                                         'Amount', 
+                                                         'Kitchen Location',
+                                                         'Store Location',
+                                                         'Preferred Store'])
     return df.to_csv().encode("utf-8")
 
 # Create the connection to the database
@@ -133,13 +138,25 @@ else:
 
 
     # Render shopping list
-    rows = [{"Item": name.title(), "Amount": quantity, "row_key": i}
-            for i, (name, quantity) in enumerate(final_shopping_list)]
+    rows = [{"Item": name.title(), 
+             "Amount": quantity, 
+             'Kitchen Location': kitchen_location.title(),
+             'Store Location': store_location.title(),
+             'Preferred Store': preferred_store.title(),
+             "row_key": i}
+            for i, (name, 
+                    quantity,
+                    kitchen_location,
+                    store_location,
+                    preferred_store) in enumerate(final_shopping_list)]
 
     columns = [
-            ("Item", "Item", 1, "string"),
-            ("Amount", "Amount", 2, "string")
-            ]
+        ("Item", "Item", 1, "string"),
+        ("Amount", "Amount", 2, "string"),
+        ("Kitchen Location", "Kitchen Location", 3, "string"),
+        ("Store Location", "Store Location", 4, "string"),
+        ("Preferred Store", "Preferred Store", 5, "string")
+        ]
 
     render_list(rows=rows, 
                 columns=columns, 

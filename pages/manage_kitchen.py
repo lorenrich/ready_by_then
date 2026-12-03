@@ -56,7 +56,7 @@ with button_container:
      if create_button(name='manage_kitchen'):
         st.switch_page(PAGES['manage_kitchen'])
 
-# No inventory
+# No inventory 
 if df.empty:
 
     st.html(create_no_records_container('no_inventory'))

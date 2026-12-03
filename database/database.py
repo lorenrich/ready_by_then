@@ -155,6 +155,7 @@ def initialize_schema(conn):
         item_name TEXT PRIMARY KEY COLLATE NOCASE,
         kitchen_location TEXT,
         store_location TEXT,
+        preferred_store TEXT
         );
     """)
 

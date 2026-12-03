@@ -8,6 +8,7 @@ from collections import defaultdict, Counter
 from datetime import datetime, timedelta
 from database.database import to_minutes
 from database.events import get_selected_event
+from database.manage_kitchen import get_inventory_tuples
 from database.menus import get_event_menus, get_menu_batches
 from database.recipes import (PREP_LABELS, 
                               get_selected_recipe_ingredients, 
@@ -148,14 +149,38 @@ def build_shopping_list(conn, menu_recipes, guest_count, menus):
         tsp = max(round_to(total_tsp, 0.25), 0.25)
         return f"{tsp:g} tsp"
 
-    final_shopping_list = []
+    amounts_shopping_list = []
     for (name, unit), amount in totals.items():
         if unit == 'tsp':
             quantity = tsp_to_display(amount)
         else:
             quantity = f"{amount:g} {unit or ''}".strip()
 
-        final_shopping_list.append([name, quantity])
+        amounts_shopping_list.append([name, quantity])
+
+    # Get the list of tuples of kitchen inventory
+    inventory = get_inventory_tuples(conn=conn)
+
+    def merge_with_dict(shopping_list, inventory_list, key_index=0):
+        inventory_dict = {b[key_index]: b for b in inventory_list}
+
+        # Combine the inventory data with existing shopping list
+        result = []
+        for a in shopping_list:
+            a_key = a[key_index]
+            if a_key in inventory_dict:
+                merged_tuple = tuple(a) + inventory_dict[a_key][1:]
+            else:
+                # Retain shopping list items not found in inventory and keep 
+                # the size of the full tuple
+                merged_tuple = tuple(a) + (None,) * \
+                    (len(next(iter(inventory_dict.values()))) - 1)
+            result.append(merged_tuple)
+        return result
+    
+    final_shopping_list = merge_with_dict(amounts_shopping_list,
+                                          inventory,
+                                          key_index=0)
 
     # Alphabetize the shopping list
     final_shopping_list.sort()

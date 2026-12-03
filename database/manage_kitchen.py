@@ -12,7 +12,7 @@ conn = get_connection()
 def get_inventory(conn):
     df = pd.read_sql_query(
         """
-        SELECT name, l.kitchen_location, l.store_location
+        SELECT name, l.kitchen_location, l.store_location, l.preferred_store
         FROM (
             SELECT DISTINCT LOWER(TRIM(ingredient_name)) AS name 
             FROM recipe_ingredients
@@ -22,7 +22,18 @@ def get_inventory(conn):
         LEFT JOIN item_locations l ON l.item_name = n.name
         ORDER BY name;
         """, conn)
+    
+    df = df.fillna('')
+    
     return df
+
+
+def get_inventory_tuples(conn):
+    df = get_inventory(conn=conn)
+
+    inventory_list = list(df.itertuples(index=False, name=None))
+
+    return inventory_list
 
 
 def export_inventory(df):
@@ -64,11 +75,15 @@ def save_inventory_changes(conn, df):
     results = list(df.itertuples(index=False, name=None))
 
     cursor.executemany("""
-    INSERT INTO item_locations (item_name, kitchen_location, store_location)
-    VALUES (?, ?, ?)
+    INSERT INTO item_locations (item_name, 
+                                kitchen_location, 
+                                store_location,
+                                preferred_store)
+    VALUES (?, ?, ?, ?)
     ON CONFLICT(item_name) DO UPDATE SET
         kitchen_location = excluded.kitchen_location,
-        store_location = excluded.store_location;
+        store_location = excluded.store_location,
+        preferred_store = excluded.preferred_store;
     """, 
     results)
     conn.commit()
