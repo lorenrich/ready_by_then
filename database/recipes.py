@@ -23,10 +23,6 @@ DEFAULT_RECIPE_SECTIONS = [
     'Garnish'
 ]
 
-DEFAULT_INGREDIENT_NAMES = [
-    'Type to add new ingredient'
-]
-
 DEFAULT_UNITS = [
     'cup(s)',
     'Tbsp',

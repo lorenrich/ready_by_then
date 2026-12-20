@@ -169,7 +169,7 @@ DEFAULT_STATUSES = [
 
 
 ALLOWED_COLUMNS = {
-    "recipes": {"recipe_type", "recipe_preheat_unit"},
+    "recipes": {"recipe_type", "recipe_preheat_unit", 'recipe_name'},
     "recipe_ingredients": {"ingredient_name", "unit"},
     "recipe_sections": {"section_name"},
     "food_and_drinks": {"item_type"}

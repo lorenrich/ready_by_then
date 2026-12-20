@@ -4,6 +4,9 @@ Prep work to build schedule and shopping list
 import math
 import pandas as pd
 from datetime import date
+from io import BytesIO
+import xlsxwriter
+from xlsxwriter.utility import xl_col_to_name
 from collections import defaultdict, Counter
 from datetime import datetime, timedelta
 from database.database import to_minutes
@@ -320,7 +323,7 @@ def estimate_day_of_start(conn, event_id, day_of, day_of_items):
         return None
 
     selected_event = get_selected_event(conn=conn, 
-                                    event_id=event_id)
+                                        event_id=event_id)
     
     assumptions = []
     prep_total, preheat_max, cook_max = 0, 0, 0
@@ -383,48 +386,115 @@ def estimate_day_of_start(conn, event_id, day_of, day_of_items):
 
 
 
+def summarize_time_estimate(time_in_minutes):
+    if time_in_minutes == 60:
+        result = '1 hour'
+    elif time_in_minutes > 60:
+        hours = time_in_minutes // 60
+        minutes = time_in_minutes % 60
+        result = f"{hours} hours, {minutes} minutes"
+    else:
+        result = f"{time_in_minutes} minutes"
+    return result
 
 
 
-def export_schedule(event_name, 
-                    event_start_time, 
-                    event_serve_time,
-                    day_before_total_time,
-                    day_of_total_time,
-                    at_serving_total_time):
+
+
+
+def get_table_range(df, start_row):
+    """
+    Get table range and add in starting row
+    """
+    start_row += 1  # 0-indexed
+    df_max_row = df.shape[0] + start_row
+    df_max_col = df.shape[1] - 1
+
+    df_table_range = \
+        f"$A${start_row}:${xl_col_to_name(df_max_col)}${df_max_row}"
+
+    return df_table_range, df_max_col
+
+
+def get_column_headers(df):
+    """
+    When writing to Excel tables, columns headers will default to "Column1", 
+    "Column2", etc.  This function will save the headers to pass to Excel 
+    when the table is written
+    """
+    df_headers = [{'header': a} for a in df.columns.tolist()]
+    return df_headers
+
+
+
+def export_file(conn,
+                data,
+                event_id,
+                export_type):
+    """
+    Builds page headers, footers, color scheme, and event info for exported
+    files
+    """
+    output = BytesIO()
+
+    # Convert shopping list to dataframe
+    df = pd.DataFrame.from_records(data,
+                                   columns=[
+                                       'Item', 
+                                       'Amount',
+                                       'Kitchen Location',
+                                       'Store Location',
+                                       'Preferred Store'
+                                   ])
+
+    df['Need to Purchase'] = 'Yes'
+
+    # Create variables
+    selected_event = get_selected_event(conn=conn, 
+                                        event_id=event_id)
+
+    event_name = selected_event['event_name']
+
+    event_date = pd.to_datetime(selected_event['event_date'])
+    event_date = event_date.strftime("%m/%d/%Y")
+
+    event_time = pd.to_datetime(selected_event['event_time'])
+    event_time = event_time.strftime('%I:%M %p')
+
+    event_serve_time = pd.to_datetime(selected_event['event_serving_time'])
+    event_serve_time = event_serve_time.strftime('%I:%M %p')
+    
     today = date.today()
 
-    def summarize_time_estimate(time_in_minutes):
-        if time_in_minutes == 60:
-            result = '1 hour'
-        elif time_in_minutes > 60:
-            hours = time_in_minutes // 60
-            minutes = time_in_minutes % 60
-            result = f"{hours} hours, {minutes} minutes"
-        else:
-            result = f"{time_in_minutes} minutes"
-        return result
+    # Set column merge ranges based on file being exported
+    if export_type == 'Prep Schedule':
+        start_row = 9
+        header_col_end = 'B'
+    else:
+        start_row = 6
+        header_col_end = 'F'
 
-
-    writer = pd.Excelwriter(f'{event_name} {today}.xlsx', engine='xlsxwriter')
-    df.to_excel(writer, sheet_name='Sheet1', startrow=9, index=False)
+    # Write dataframe to workbook
+    writer = pd.ExcelWriter(output, engine='xlsxwriter')
+    df.to_excel(writer, sheet_name='Sheet1', startrow=start_row, index=False)
 
     # Format the workbook
     workbook = writer.book
-    sheet = workbook.sheets['Sheet1']
+    sheet = writer.sheets['Sheet1']
 
-    # Set color scheme
+    # Set up formatting rules
     primary = '#527A9B'
     secondary = '#8FAFC4'
     tertiary = '#DCE8EF'
     accent = '#FFAD94'
 
-    # Set up formatting rules
     header_row1_format = workbook.add_format({'font_size': 16,
-                                             'bg_color': tertiary})
+                                            'bg_color': tertiary})
     header_row2_format = workbook.add_format({'font_size': 24,
-                                              'bg_color': tertiary})
+                                            'bg_color': tertiary})
     header_divider_format = workbook.add_format({'bg_color': accent})
+
+    
     divider1_format = workbook.add_format({'bg_color': primary})
     divider2_format = workbook.add_format({'bg_color': secondary})
     divider3_format = workbook.add_format({'bg_color': tertiary})
@@ -433,17 +503,75 @@ def export_schedule(event_name,
 
     small_text_format = workbook.add_format({'font_size': 9})
 
-    # Format the header
-    sheet.merge_range('A1:A2', 'Ready by Then', header_row1_format)
+    # Create page headers
+    sheet.merge_range(f'A1:{header_col_end}1', 
+                      'Ready by Then', 
+                      header_row1_format)
 
-    sheet.merge_range('B1:B2', f"{event_name} Prep Schedule", 
+    sheet.merge_range(f'A2:{header_col_end}2', 
+                      f"{event_name} {export_type}", 
                       header_row2_format)
 
-    sheet.merge_range('C1:C2', header_divider_format)
+    sheet.merge_range(f'A3:{header_col_end}3', "", header_divider_format)
+    sheet.set_row(2, 6)
 
-    sheet.write('A4', f'Event Start: {event_start_time}')
+    sheet.write('A4', f'Event Start: {event_date} {event_time}')
+
+    sheet.write('A5', f'Food Served: {event_serve_time}')
+
+    # Config for data based on file being exported
+    if export_type == 'Shopping List':
+
+        shopping_table_range, max_table_col = \
+            get_table_range(df, start_row=start_row)
+
+        shopping_columns = get_column_headers(df)
+
+        sheet.add_table(shopping_table_range,
+                        {'autofilter': True,
+                         'style': 'Table Style Light 9',
+                         'columns': shopping_columns})
+
+        # Customize the table colors
+        for i in range(0, max_table_col + 1):
+            col_letter = xlsxwriter.utility.xl_col_to_name(i)
+            sheet.write(f'{col_letter}{start_row + 1}', 
+                        f'{df.columns[i]}', 
+                        divider1_format)
+
+        sheet.autofit()
+        sheet.freeze_panes(0, 6)
+
+    # Configure page setup
+    sheet.repeat_rows(0, 6)
+
+    end_row = start_row + len(df)
+
+    sheet.print_area(f'A:{header_col_end}')
+
+    sheet.set_print_scale(75)
+
+    # Create page footer
+    sheet.set_footer(f'&LGenerated {today} &CReady by Then &R&P of &N')
+
+    # Save and close
+    writer.close()
+
+    return output.getvalue()
+    
+
+
+'''
+def export_schedule(event_name, 
+                    event_start_time, 
+                    event_serve_time,
+                    day_before_total_time,
+                    day_of_total_time,
+                    at_serving_total_time):
+    today = date.today()
+
     sheet.write('B4', f'Food Served: {event_serve_time}')
-
+    
     # Write Day Before content
     sheet.write('A6' 'Day Before')
     sheet.write('A7', f'Estimated total time: '\
@@ -453,4 +581,4 @@ def export_schedule(event_name,
 
     # Write Day Of content
     sheet.write('')  # TODO Need to determine new start row
-
+'''

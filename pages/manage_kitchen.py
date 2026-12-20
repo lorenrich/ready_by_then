@@ -65,7 +65,7 @@ if df.empty:
                                    horizontal_alignment='center')
 
     fill_no_records_container(container=blank_container,
-                            icon_name='food_and_drink',
+                            icon_name='manage_kitchen',
                             header_val='There are no items in your inventory',
                             caption_val="Add a food or drink item or a new "\
                                 "recipe to manage where it lives in your "\

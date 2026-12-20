@@ -217,7 +217,8 @@ CIRCULAR_ICONS = {
     "events": 'assets/circular_calendar.png',
     "menus": 'assets/circular_menu.png',
     "recipes": 'assets/circular_recipe.png',
-    "food_and_drink": "assets/circular_food_and_drink.png"
+    "food_and_drink": "assets/circular_food_and_drink.png",
+    "manage_kitchen": "assets/circular_manage_kitchen.png"
 }
 
 BADGES = {

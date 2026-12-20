@@ -13,10 +13,10 @@ import pandas as pd
 from datetime import date
 from database.database import get_connection
 from database.events import get_selected_event
-from database.manage_kitchen import get_inventory
 from database.recipes import get_selected_recipe
 from database.schedule_and_shopping import (build_schedule_and_shopping_prep, 
-                                            build_shopping_list)
+                                            build_shopping_list,
+                                            export_file)
 from styles.page_config import (PAGES,
                                 setup_page_defaults,
                                 create_page_header,
@@ -25,14 +25,6 @@ from styles.page_config import (PAGES,
                                 create_no_records_container,
                                 fill_no_records_container,
                                 badge)
-
-def export_shopping_list():
-    df = pd.DataFrame(data=final_shopping_list, columns=['Item', 
-                                                         'Amount', 
-                                                         'Kitchen Location',
-                                                         'Store Location',
-                                                         'Preferred Store'])
-    return df.to_csv().encode("utf-8")
 
 # Create the connection to the database
 conn = get_connection()
@@ -81,12 +73,17 @@ with action_col:
             # Only show download button if there is a menu
             st.download_button(
                 label='Export Shopping List',
-                data=export_shopping_list(),
-                file_name=\
-                    f'{selected_event['event_name']} Shopping List {today}.csv',
-                mime="text/csv",
+                data=export_file(conn=conn,
+                                 data=final_shopping_list,
+                                 event_id=event_id,
+                                 export_type='Shopping List'),
+                file_name=f'{selected_event['event_name']} {today}.xlsx',
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 icon=":material/download:"
                 )
+
+            if create_button('manage_kitchen'):
+                st.switch_page(PAGES['manage_kitchen'])
 
 # Alert the user if there is no shopping list to build
 if not menus:
@@ -98,11 +95,24 @@ if not menus:
     fill_no_records_container(container=blank_container,
                               icon_name='menus',
                               header_val='Add a menu',
-                              caption_val="Looks like you don't have any menu for your event.  Click below to get started",
+                              caption_val="Looks like you don't have any menu "\
+                                "for your event.  Click below to get started",
                               button_name='add_menu_to_event',
                               page_redirect='event_menus')
 
 else:
+    with st.expander("Instructions"):
+        st.write('The shopping list will compile all recipe ingredients, '\
+                'food, and drinks for the menus tagges to your event.  You can '\
+                'manage the locations of your items in your kitchen, where '\
+                'you prefer to buy them, and where you find them in the store '\
+                'in the "Manage Kitchen" section.'\
+                '\n\nExport your list organized by your kitchen location for '\
+                'faster checking of which items you already have in stock.'\
+                '\n\nReupload your shopping list with what needs to be '\
+                'purchased, and grab a new export organized by your store '\
+                'locations for smoother shopping experience.')
+
     # If event has recipes or nested recipes which are incomplete, alert the user 
     # and guide them to fix it
     incomplete = {}
@@ -151,11 +161,11 @@ else:
                     preferred_store) in enumerate(final_shopping_list)]
 
     columns = [
-        ("Item", "Item", 1, "string"),
-        ("Amount", "Amount", 2, "string"),
-        ("Kitchen Location", "Kitchen Location", 3, "string"),
-        ("Store Location", "Store Location", 4, "string"),
-        ("Preferred Store", "Preferred Store", 5, "string")
+        ("Item", "Item", 2, "string"),
+        ("Amount", "Amount", 1, "string"),
+        ("Kitchen Location", "Kitchen Location", 1, "string"),
+        ("Store Location", "Store Location", 1, "string"),
+        ("Preferred Store", "Preferred Store", 1, "string")
         ]
 
     render_list(rows=rows, 

@@ -9,12 +9,13 @@ sys.path.insert(0,
 # Continue import statements after locating root
 import streamlit as st
 from collections import Counter
-from database.database import get_connection, update_and_default_selectbox
+from database.database import (get_connection, 
+                               get_unique_records,
+                               update_and_default_selectbox)
 from database.recipes import (get_selected_recipe, 
                               get_selected_recipe_ingredients, 
                               save_ingredients, 
                               DEFAULT_RECIPE_SECTIONS, 
-                              DEFAULT_INGREDIENT_NAMES, 
                               DEFAULT_UNITS, 
                               DEFAULT_PREP_OPTIONS, 
                               DEFAULT_INGREDIENT_TYPE,
@@ -66,6 +67,14 @@ if selected_recipe_df is None:
 setup_page_defaults()
 
 # Update page dropdowns
+default_recipes = get_unique_records(conn=conn,
+                                     table_name='recipes',
+                                     col_name='recipe_name')
+
+default_ingredients = get_unique_records(conn=conn,
+                                         table_name='recipe_ingredients',
+                                         col_name='ingredient_name')
+
 recipe_sections = \
     update_and_default_selectbox(conn=conn, 
                                  table_name='recipe_sections', 
@@ -82,15 +91,17 @@ ingredient_names = \
     update_and_default_selectbox(conn=conn, 
                                  table_name='recipe_ingredients',
                                  col_name='ingredient_name', 
-                                 default_options=DEFAULT_INGREDIENT_NAMES)
+                                 default_options=default_ingredients)
+
+
 
 recipe_names = \
     update_and_default_selectbox(conn=conn,
                                  table_name='recipes',
-                                 col_name='recipe_name')
+                                 col_name='recipe_name',
+                                 default_options=default_recipes)
 
 ingredients_and_recipes = ingredient_names + recipe_names
-
 
 
 # Title
