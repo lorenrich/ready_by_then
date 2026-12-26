@@ -159,6 +159,15 @@ def initialize_schema(conn):
         );
     """)
 
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS aisle_order (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        store_name TEXT NOT NULL,
+        aisle_name TEXT NOT NULL,
+        aisle_order INTEGER DEFAULT 0
+        );
+    """)
+
     conn.commit()
 
 

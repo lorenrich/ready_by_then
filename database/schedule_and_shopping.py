@@ -7,7 +7,7 @@ from datetime import date
 from io import BytesIO
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name
-from collections import defaultdict, Counter
+from collections import defaultdict, Counter, OrderedDict
 from datetime import datetime, timedelta
 from database.database import to_minutes
 from database.events import get_selected_event
@@ -180,10 +180,30 @@ def build_shopping_list(conn, menu_recipes, guest_count, menus):
                     (len(next(iter(inventory_dict.values()))) - 1)
             result.append(merged_tuple)
         return result
+
+    # Summarize shopping list where there are multiple entries
+    def combine_like_entries(shopping_list):
+        groups = OrderedDict()
+
+        for i in shopping_list:
+            key, val, *rest = i
+            if key in groups:
+                prev_key, prev_val, *prev_rest = groups[key]
+                groups[key] = (key, f'{prev_val} plus {val}', *prev_rest)
+            else:
+                groups[key] = i
+
+        result = list(groups.values())
+
+        return result
+    
     
     final_shopping_list = merge_with_dict(amounts_shopping_list,
                                           inventory,
                                           key_index=0)
+
+    final_shopping_list = combine_like_entries(final_shopping_list)
+
 
     # Alphabetize the shopping list
     final_shopping_list.sort()
@@ -547,7 +567,7 @@ def export_file(conn,
 
     end_row = start_row + len(df)
 
-    sheet.print_area(f'A:{header_col_end}')
+    sheet.fit_to_pages(1, 0)
 
     sheet.set_print_scale(75)
 
